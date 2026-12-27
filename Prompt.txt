@@ -1,0 +1,85 @@
+prompts 1
+Ubah log server berikut menjadi JSON dengan field timestamp, level, service, error_code, dan retryable.
+
+{LOG_INPUT}
+
+prompt 2
+Ubah baris log di dalam tanda kutip tiga berikut menjadi objek JSON yang valid.
+
+Skema output wajib:
+- timestamp (string)
+- level (string: INFO, WARN, ERROR, atau FATAL)
+- service (string)
+- error_code (string atau null)
+- retryable (boolean: true/false)
+
+Hanya keluarkan objek JSON mentah tanpa markdown backticks (```json) dan tanpa teks penjelasan.
+
+"""
+{LOG_INPUT}
+"""
+
+prompt 3
+Anda adalah Senior Site Reliability Engineer (SRE) yang bertugas mem-parsing log backend ke JSON terstruktur untuk pipeline observability.
+
+Ubah baris log di dalam delimiter """ menjadi objek JSON yang langsung lolos `json.loads()`.
+Skema wajib: {"timestamp": string, "level": string, "service": string, "error_code": string|null, "retryable": boolean}.
+Jangan sertakan teks pembuka, penutup, atau format markdown (```).
+
+Contoh 1 (Normal):
+Input:
+"""
+2026-09-01T10:00:00Z [ERROR] order-service: Upstream timeout code=NET_504
+"""
+Output:
+{"timestamp": "2026-09-01T10:00:00Z", "level": "ERROR", "service": "order-service", "error_code": "NET_504", "retryable": true}
+
+Contoh 2 (Edge Case - Tanpa error_code):
+Input:
+"""
+Sep 01 10:05:12 cache-service WARN: Key eviction triggered due to high memory usage
+"""
+Output:
+{"timestamp": "Sep 01 10:05:12", "level": "WARN", "service": "cache-service", "error_code": null, "retryable": false}
+
+Input aktual:
+"""
+{LOG_INPUT}
+"""
+Output:
+
+prompt 4
+Anda adalah Senior Site Reliability Engineer (SRE) yang membangun parser log otomatis ke JSON.
+
+Tugas: Ekstrak data dari log di dalam delimiter """ ke dalam satu objek JSON valid yang lolos `json.loads()` tanpa modifikasi apa pun.
+
+Aturan Ekstraksi & Fallback:
+1. timestamp: Ambil apa adanya dari log. Jika tidak ada, isi null.
+2. level: Normalisasi ke huruf kapital (INFO, WARN, ERROR, FATAL).
+3. service: Nama layanan/worker sumber log.
+4. error_code: Ambil kode error eksplisit jika ada (misal ERR_504, AUTH_401). Jika tidak tercantum, wajib isi null (jangan mengarang kode).
+5. retryable: Bernilai true jika gangguan bersifat sementara/transien (timeout, connection pool exhausted, deadlock, 503/504). Bernilai false jika error autentikasi/validasi permanen (401/403) atau level INFO.
+
+Keluarkan HANYA string JSON murni. Dilarang menambahkan ```json atau komentar.
+
+Contoh 1:
+Input:
+"""
+2026-09-01T10:00:00Z [ERROR] order-service: Upstream timeout code=NET_504
+"""
+Output:
+{"timestamp": "2026-09-01T10:00:00Z", "level": "ERROR", "service": "order-service", "error_code": "NET_504", "retryable": true}
+
+Contoh 2:
+Input:
+"""
+Sep 01 10:05:12 cache-service WARN: Key eviction triggered due to high memory usage
+"""
+Output:
+{"timestamp": "Sep 01 10:05:12", "level": "WARN", "service": "cache-service", "error_code": null, "retryable": false}
+
+Log untuk diproses:
+"""
+{LOG_INPUT}
+"""
+Output:

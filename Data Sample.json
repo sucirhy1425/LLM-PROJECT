@@ -1,0 +1,62 @@
+[
+  {
+    "id": "L1",
+    "category": "normal",
+    "raw_log": "2026-10-12T08:15:30Z [ERROR] payment-service: Transaction failed code=ERR_504 Gateway Timeout",
+    "expected": {
+      "timestamp": "2026-10-12T08:15:30Z",
+      "level": "ERROR",
+      "service": "payment-service",
+      "error_code": "ERR_504",
+      "retryable": true
+    }
+  },
+  {
+    "id": "L2",
+    "category": "normal",
+    "raw_log": "2026-10-12T08:17:02Z [WARN] auth-service: Token expired code=AUTH_401 for user_id=8821",
+    "expected": {
+      "timestamp": "2026-10-12T08:17:02Z",
+      "level": "WARN",
+      "service": "auth-service",
+      "error_code": "AUTH_401",
+      "retryable": false
+    }
+  },
+  {
+    "id": "L3",
+    "category": "normal",
+    "raw_log": "2026-10-12T08:20:45Z [ERROR] db-proxy: Connection pool exhausted code=DB_503",
+    "expected": {
+      "timestamp": "2026-10-12T08:20:45Z",
+      "level": "ERROR",
+      "service": "db-proxy",
+      "error_code": "DB_503",
+      "retryable": true
+    }
+  },
+  {
+    "id": "L4",
+    "category": "edge_case",
+    "raw_log": "Oct 12 08:25:11 inventory-service ERROR: Failed to acquire lock on item SKU-992 due to deadlock",
+    "expected": {
+      "timestamp": "Oct 12 08:25:11",
+      "level": "ERROR",
+      "service": "inventory-service",
+      "error_code": null,
+      "retryable": true
+    }
+  },
+  {
+    "id": "L5",
+    "category": "edge_case",
+    "raw_log": "INFO | 2026-10-12 08:30:00 | notification-worker >>> email sent successfully (msg=\"hello world\", status=OK)",
+    "expected": {
+      "timestamp": "2026-10-12 08:30:00",
+      "level": "INFO",
+      "service": "notification-worker",
+      "error_code": null,
+      "retryable": false
+    }
+  }
+]
